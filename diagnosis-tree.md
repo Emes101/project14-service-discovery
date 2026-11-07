@@ -49,6 +49,7 @@ kubectl -n kube-system logs -l k8s-app=kube-dns --tail=30
 kubectl -n kube-system get configmap coredns -o yaml
 ```
 - Signs: `kubernetes.default` also fails; CoreDNS pods `CrashLoopBackOff` / not Ready; logs show `plugin/...` or Corefile parse errors; Corefile differs from `manifests/coredns-known-good.yaml`
+- Watch out: a valid-but-wrong edit (e.g. zone `cluster.locl`) leaves CoreDNS pods `1/1 Running` and logs only show `Reloading complete` - so always compare the Corefile: `kubectl -n kube-system get configmap coredns -o yaml | grep kubernetes` must show `kubernetes cluster.local in-addr.arpa ip6.arpa`
 - What to compare in the Corefile:
   - `kubernetes cluster.local in-addr.arpa ip6.arpa` changed -> all Service names fail (NXDOMAIN/SERVFAIL)
   - `forward . /etc/resolv.conf` changed -> only EXTERNAL names fail; `db-svc-136651254` may still resolve
