@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug-136651254
+  namespace: clinic-136651254
+  labels:
+    app: debug
+    owner: "136651254"
+spec:
+  containers:
+    - name: netshoot
+      image: nicolaka/netshoot:v0.13
+      command: ["sleep", "infinity"]

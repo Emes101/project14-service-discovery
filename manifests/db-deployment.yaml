@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-136651254
+  namespace: clinic-136651254
+  labels:
+    app: db
+    owner: "136651254"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      pod: db-136651254            # Deployment owns pods by THIS label only
+  template:
+    metadata:
+      labels:
+        pod: db-136651254
+        app: db                    # these two are for the Service selector
+        owner: "136651254"
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret-136651254
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: clinicdb
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - mysql --protocol=TCP -h localhost -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SELECT 1 FROM clinicdb.students LIMIT 1"
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: seed
+              mountPath: /docker-entrypoint-initdb.d
+            - name: data
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: seed
+          configMap:
+            name: db-seed-136651254
+        - name: data
+          emptyDir: {}
