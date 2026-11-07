@@ -1,0 +1,87 @@
+
+==> [0s] Checking required tools
+
+==> [0s] Cluster clinic-136651254 already exists - deleting it for a clean run
+Deleting cluster "clinic-136651254" ...
+Deleted nodes: ["clinic-136651254-control-plane" "clinic-136651254-worker" "clinic-136651254-worker2"]
+
+==> [3s] Creating kind cluster from manifests/kind-config.yaml
+Creating cluster "clinic-136651254" ...
+ • Ensuring node image (kindest/node:v1.33.1) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.33.1) 🖼
+ • Preparing nodes 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 16s 💚
+Set kubectl context to "kind-clinic-136651254"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-clinic-136651254
+
+Have a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂
+
+==> [63s] Creating namespace
+namespace/clinic-136651254 created
+
+==> [63s] Creating DB Secret with a generated password (never stored in git)
+secret/mysql-secret-136651254 created
+
+==> [63s] Applying manifests
+configmap/db-seed-136651254 created
+deployment.apps/db-136651254 created
+service/db-svc-136651254 created
+configmap/web-config-136651254 created
+deployment.apps/web-136651254 created
+service/web-svc-136651254 created
+pod/debug-136651254 created
+
+==> [64s] Waiting for the database
+Waiting for deployment "db-136651254" rollout to finish: 0 of 1 updated replicas are available...
+deployment "db-136651254" successfully rolled out
+
+==> [103s] Waiting for the web tier
+Waiting for deployment "web-136651254" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "web-136651254" rollout to finish: 1 of 2 updated replicas are available...
+deployment "web-136651254" successfully rolled out
+pod/debug-136651254 condition met
+
+==> [104s] Curling the NodePort until it returns 136651254 and seeded data
+Student ID: 136651254
+Connected to: db-svc-136651254 (resolved 10.96.191.13)
+Pod: web-136651254-5975d69657-mx7d9
+Database rows:
+  1 | 136651254 | row1 - seeded for clinic
+  2 | 136651254 | row2 - seeded for clinic
+  3 | 136651254 | row3 - seeded for clinic
+  4 | 136651254 | row4 - seeded for clinic
+  5 | 136651254 | row5 - seeded for clinic
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/db-136651254-85ff998c78-pxvtj    1/1     Running   0          40s
+pod/debug-136651254                  1/1     Running   0          40s
+pod/web-136651254-5975d69657-mx7d9   1/1     Running   0          40s
+pod/web-136651254-5975d69657-rjmmb   1/1     Running   0          40s
+
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/db-svc-136651254    ClusterIP   10.96.191.13    <none>        3306/TCP         40s
+service/web-svc-136651254   NodePort    10.96.158.186   <none>        5000:30080/TCP   40s
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/db-136651254    1/1     1            1           40s
+deployment.apps/web-136651254   2/2     2            2           40s
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/db-136651254-85ff998c78    1         1         1       40s
+replicaset.apps/web-136651254-5975d69657   2         2         2       40s
+
+==> [104s] SUCCESS: bootstrap complete
