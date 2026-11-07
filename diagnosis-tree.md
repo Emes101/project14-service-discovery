@@ -88,6 +88,7 @@ kubectl describe svc db-svc-136651254 -n clinic-136651254 | grep -i selector
 - No db pod at all and `kubectl get deploy db-136651254 -n clinic-136651254` shows `0/0` -> scaled to 0
 - db pod exists with matching labels but `0/1` READY; `kubectl describe pod -l pod=db-136651254 -n clinic-136651254` shows `Readiness probe failed` events -> readiness broken
 - **Layer: pod (availability / readiness)**
+- Note: if the probe is broken by editing the Deployment, the rolling update keeps the OLD pod serving - symptom is a stuck rollout (two db pods, new one 0/1), not an outage. `kubectl describe pod -l pod=db-136651254 -n clinic-136651254 | grep -A2 -i readiness` shows the bad probe (e.g. `exec [sh -c exit 1]`). Repair the same way (runbook 5e) before it becomes an outage.
 - Repair: scaled to 0 -> runbook 5d (`kubectl scale ... --replicas=1`); readiness broken -> runbook 5e (`kubectl apply -f manifests/db-deployment.yaml`)
 
 ### B3. Endpoints populated, name resolves, still failing - none of the above / network layer
