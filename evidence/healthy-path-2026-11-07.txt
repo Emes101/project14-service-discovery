@@ -1,0 +1,100 @@
+=== Healthy-path evidence - 136651254 - Sat Nov  7 06:37:03 UTC 2026 ===
++ kubectl get all -n clinic-136651254
+NAME                                 READY   STATUS    RESTARTS   AGE
+pod/db-136651254-85ff998c78-pxvtj    1/1     Running   0          5m34s
+pod/debug-136651254                  1/1     Running   0          5m34s
+pod/web-136651254-5975d69657-mx7d9   1/1     Running   0          5m34s
+pod/web-136651254-5975d69657-rjmmb   1/1     Running   0          5m34s
+
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/db-svc-136651254    ClusterIP   10.96.191.13    <none>        3306/TCP         5m34s
+service/web-svc-136651254   NodePort    10.96.158.186   <none>        5000:30080/TCP   5m34s
+
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/db-136651254    1/1     1            1           5m34s
+deployment.apps/web-136651254   2/2     2            2           5m34s
+
+NAME                                       DESIRED   CURRENT   READY   AGE
+replicaset.apps/db-136651254-85ff998c78    1         1         1       5m34s
+replicaset.apps/web-136651254-5975d69657   2         2         2       5m34s
++ curl -s localhost:30080
+Student ID: 136651254
+Connected to: db-svc-136651254 (resolved 10.96.191.13)
+Pod: web-136651254-5975d69657-rjmmb
+Database rows:
+  1 | 136651254 | row1 - seeded for clinic
+  2 | 136651254 | row2 - seeded for clinic
+  3 | 136651254 | row3 - seeded for clinic
+  4 | 136651254 | row4 - seeded for clinic
+  5 | 136651254 | row5 - seeded for clinic
++ kubectl -n clinic-136651254 exec debug-136651254 -- cat /etc/resolv.conf
+search clinic-136651254.svc.cluster.local svc.cluster.local cluster.local ec2.internal
+nameserver 10.96.0.10
+options ndots:5
++ kubectl -n clinic-136651254 exec debug-136651254 -- nslookup db-svc-136651254
+Server:		10.96.0.10
+Address:	10.96.0.10#53
+
+Name:	db-svc-136651254.clinic-136651254.svc.cluster.local
+Address: 10.96.191.13
+
++ kubectl -n clinic-136651254 exec debug-136651254 -- nslookup db-svc-136651254.clinic-136651254
+Server:		10.96.0.10
+Address:	10.96.0.10#53
+
+Name:	db-svc-136651254.clinic-136651254.svc.cluster.local
+Address: 10.96.191.13
+
++ kubectl -n clinic-136651254 exec debug-136651254 -- nslookup db-svc-136651254.clinic-136651254.svc
+Server:		10.96.0.10
+Address:	10.96.0.10#53
+
+Name:	db-svc-136651254.clinic-136651254.svc.cluster.local
+Address: 10.96.191.13
+
++ kubectl -n clinic-136651254 exec debug-136651254 -- nslookup db-svc-136651254.clinic-136651254.svc.cluster.local
+Server:		10.96.0.10
+Address:	10.96.0.10#53
+
+Name:	db-svc-136651254.clinic-136651254.svc.cluster.local
+Address: 10.96.191.13
+
++ kubectl -n clinic-136651254 exec debug-136651254 -- dig +search +showsearch db-svc-136651254
+
+; <<>> DiG 9.18.25 <<>> +search +showsearch db-svc-136651254
+;; global options: +cmd
+;; Got answer:
+;; WARNING: .local is reserved for Multicast DNS
+;; You are currently testing what happens when an mDNS query is leaked to DNS
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 9056
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: aad9847870498872 (echoed)
+;; QUESTION SECTION:
+;db-svc-136651254.clinic-136651254.svc.cluster.local. IN	A
+
+;; ANSWER SECTION:
+db-svc-136651254.clinic-136651254.svc.cluster.local. 30	IN A 10.96.191.13
+
+;; Query time: 0 msec
+;; SERVER: 10.96.0.10#53(10.96.0.10) (UDP)
+;; WHEN: Sat Nov 07 06:37:05 UTC 2026
+;; MSG SIZE  rcvd: 159
+
++ kubectl get svc,endpoints db-svc-136651254 -n clinic-136651254 -o wide
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME                       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/db-svc-136651254   ClusterIP   10.96.191.13   <none>        3306/TCP   5m36s   app=db,owner=136651254
+
+NAME                         ENDPOINTS         AGE
+endpoints/db-svc-136651254   10.244.2.2:3306   5m36s
++ kubectl get pods -n clinic-136651254 --show-labels
+NAME                             READY   STATUS    RESTARTS   AGE     LABELS
+db-136651254-85ff998c78-pxvtj    1/1     Running   0          5m36s   app=db,owner=136651254,pod-template-hash=85ff998c78,pod=db-136651254
+debug-136651254                  1/1     Running   0          5m36s   app=debug,owner=136651254
+web-136651254-5975d69657-mx7d9   1/1     Running   0          5m36s   app=web,owner=136651254,pod-template-hash=5975d69657
+web-136651254-5975d69657-rjmmb   1/1     Running   0          5m36s   app=web,owner=136651254,pod-template-hash=5975d69657
++ set +x
