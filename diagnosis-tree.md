@@ -79,7 +79,7 @@ kubectl describe svc db-svc-136651254 -n clinic-136651254 | grep -i selector
 
 **B2a. A db pod is Running 1/1, but its labels do not match the Service selector**
 - e.g. Selector `app=db,owner=136651254` vs pod labels missing `app`/`owner`, or Selector changed to a random value
-- `kubectl get pods -n clinic-136651254 -l app=db,owner=136651254` returns `No resources found`
+- `kubectl get pods -n clinic-136651254 -l <selector shown by describe svc>` returns `No resources found` (e.g. `-l app=wrong-7731,owner=136651254`)
 - **Layer: selector / labels**
 - Repair: Service selector changed -> runbook 5b (JSON patch the selector back); pod template labels removed -> runbook 5c (`kubectl apply -f manifests/db-deployment.yaml`)
 
