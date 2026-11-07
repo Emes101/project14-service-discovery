@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config-136651254
+  namespace: clinic-136651254
+  labels:
+    owner: "136651254"
+data:
+  DB_HOST: db-svc-136651254
