@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # bootstrap.sh - CLO835 Project 14 (Service-discovery failure clinic), student 136651254
-# From a clean host with docker, kind, kubectl: create cluster, deploy everything, prove with curl.
+# Requires ONLY: docker, kind, kubectl. Creates the cluster, deploys everything, proves with curl.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -10,10 +10,19 @@ NS="clinic-${SID}"
 START=$(date +%s)
 log() { echo -e "\n==> [$(( $(date +%s) - START ))s] $*"; }
 
-log "Checking required tools"
-for t in docker kind kubectl curl openssl; do
+log "Checking required tools (docker, kind, kubectl)"
+for t in docker kind kubectl; do
   command -v "$t" >/dev/null || { echo "Missing tool: $t"; exit 1; }
 done
+
+# HTTP check: use host curl if present, otherwise run curl inside a container (Docker only)
+http_get() {
+  if command -v curl >/dev/null; then
+    curl -fsS -m 5 http://localhost:30080
+  else
+    docker run --rm --network host curlimages/curl:8.11.0 -fsS -m 5 http://localhost:30080
+  fi
+}
 
 if kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; then
   log "Cluster $CLUSTER already exists - deleting it for a clean run"
@@ -27,9 +36,11 @@ log "Creating namespace"
 kubectl apply -f manifests/namespace.yaml
 
 log "Creating DB Secret with a generated password (never stored in git)"
+DB_PASSWORD="$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 kubectl -n "$NS" create secret generic "mysql-secret-${SID}" \
-  --from-literal=MYSQL_ROOT_PASSWORD="$(openssl rand -hex 16)" \
+  --from-literal=MYSQL_ROOT_PASSWORD="$DB_PASSWORD" \
   --dry-run=client -o yaml | kubectl apply -f -
+unset DB_PASSWORD
 
 log "Applying manifests"
 kubectl apply \
@@ -49,7 +60,7 @@ kubectl -n "$NS" wait --for=condition=Ready "pod/debug-${SID}" --timeout=120s
 
 log "Curling the NodePort until it returns ${SID} and seeded data"
 for i in $(seq 1 30); do
-  if OUT=$(curl -fsS -m 5 localhost:30080 2>/dev/null) && grep -q "${SID}" <<<"$OUT" && grep -q "seeded" <<<"$OUT"; then
+  if OUT=$(http_get 2>/dev/null) && grep -q "${SID}" <<<"$OUT" && grep -q "seeded" <<<"$OUT"; then
     echo "$OUT"
     kubectl -n "$NS" get all
     log "SUCCESS: bootstrap complete"
