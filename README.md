@@ -21,7 +21,7 @@ A two-tier app on a local kind cluster where a Flask web tier reaches MySQL **on
 | `bootstrap.sh` | Creates the cluster, deploys everything, ends with a passing curl |
 | `runbook.md` | Tested commands for every procedure used in the demo |
 | `diagnosis-tree.md` | Decision tree from "web cannot reach db" to the failing layer |
-| `evidence/` | Dated terminal transcripts (bootstrap run, healthy path) |
+| `evidence/` | Dated terminal transcripts: timed bootstrap run, healthy-path DNS, and a fresh-clone bootstrap on a wiped host (2m24s) |
 
 ## Quick start (EC2 host with docker, kind, kubectl)
 ```bash
